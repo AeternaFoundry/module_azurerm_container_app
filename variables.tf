@@ -415,6 +415,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.container_apps : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.container_app_environment_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_apps : (
         alltrue([for item in v.template.container : (can(regex("^([a-z0-9]\\z)|(^([a-z0-9])([a-z0-9-.]{0,44})([^A-Z\\W])$)", item.name)))])
       )
     ])
@@ -458,7 +466,7 @@ EOT
         alltrue([for item in v.template.container : (item.liveness_probe == null || alltrue([for item in item.liveness_probe : (contains(["TCP", "HTTP", "HTTPS"], item.transport))]))])
       )
     ])
-    error_message = "must be one of: TCP, HTTP, HTTPS"
+    error_message = "must be one of: \"TCP\", \"HTTP\", \"HTTPS\""
   }
   validation {
     condition = alltrue([
@@ -514,7 +522,7 @@ EOT
         alltrue([for item in v.template.container : (item.readiness_probe == null || alltrue([for item in item.readiness_probe : (contains([for v in ["TCP", "HTTP", "HTTPS"] : lower(v)], lower(item.transport)))]))])
       )
     ])
-    error_message = "must be one of: TCP, HTTP, HTTPS"
+    error_message = "must be one of: \"TCP\", \"HTTP\", \"HTTPS\""
   }
   validation {
     condition = alltrue([
@@ -578,7 +586,7 @@ EOT
         alltrue([for item in v.template.container : (item.startup_probe == null || alltrue([for item in item.startup_probe : (contains(["TCP", "HTTP", "HTTPS"], item.transport))]))])
       )
     ])
-    error_message = "must be one of: TCP, HTTP, HTTPS"
+    error_message = "must be one of: \"TCP\", \"HTTP\", \"HTTPS\""
   }
   validation {
     condition = alltrue([
@@ -802,7 +810,7 @@ EOT
         v.template.custom_scale_rule == null || alltrue([for item in v.template.custom_scale_rule : (contains(["activemq", "artemis-queue", "kafka", "pulsar", "aws-cloudwatch", "aws-dynamodb", "aws-dynamodb-streams", "aws-kinesis-stream", "aws-sqs-queue", "azure-app-insights", "azure-blob", "azure-data-explorer", "azure-eventhub", "azure-log-analytics", "azure-monitor", "azure-pipelines", "azure-servicebus", "azure-queue", "cassandra", "cpu", "cron", "datadog", "elasticsearch", "external", "external-push", "gcp-stackdriver", "gcp-storage", "gcp-pubsub", "graphite", "http", "huawei-cloudeye", "ibmmq", "influxdb", "kubernetes-workload", "liiklus", "memory", "metrics-api", "mongodb", "mssql", "mysql", "nats-jetstream", "stan", "tcp", "new-relic", "openstack-metric", "openstack-swift", "postgresql", "predictkube", "prometheus", "rabbitmq", "redis", "redis-cluster", "redis-sentinel", "redis-streams", "redis-cluster-streams", "redis-sentinel-streams", "selenium-grid", "solace-event-queue", "github-runner"], item.custom_rule_type))])
       )
     ])
-    error_message = "must be one of: activemq, artemis-queue, kafka, pulsar, aws-cloudwatch, aws-dynamodb, aws-dynamodb-streams, aws-kinesis-stream, aws-sqs-queue, azure-app-insights, azure-blob, azure-data-explorer, azure-eventhub, azure-log-analytics, azure-monitor, azure-pipelines, azure-servicebus, azure-queue, cassandra, cpu, cron, datadog, elasticsearch, external, external-push, gcp-stackdriver, gcp-storage, gcp-pubsub, graphite, http, huawei-cloudeye, ibmmq, influxdb, kubernetes-workload, liiklus, memory, metrics-api, mongodb, mssql, mysql, nats-jetstream, stan, tcp, new-relic, openstack-metric, openstack-swift, postgresql, predictkube, prometheus, rabbitmq, redis, redis-cluster, redis-sentinel, redis-streams, redis-cluster-streams, redis-sentinel-streams, selenium-grid, solace-event-queue, github-runner"
+    error_message = "must be one of: \"activemq\", \"artemis-queue\", \"kafka\", \"pulsar\", \"aws-cloudwatch\", \"aws-dynamodb\", \"aws-dynamodb-streams\", \"aws-kinesis-stream\", \"aws-sqs-queue\", \"azure-app-insights\", \"azure-blob\", \"azure-data-explorer\", \"azure-eventhub\", \"azure-log-analytics\", \"azure-monitor\", \"azure-pipelines\", \"azure-servicebus\", \"azure-queue\", \"cassandra\", \"cpu\", \"cron\", \"datadog\", \"elasticsearch\", \"external\", \"external-push\", \"gcp-stackdriver\", \"gcp-storage\", \"gcp-pubsub\", \"graphite\", \"http\", \"huawei-cloudeye\", \"ibmmq\", \"influxdb\", \"kubernetes-workload\", \"liiklus\", \"memory\", \"metrics-api\", \"mongodb\", \"mssql\", \"mysql\", \"nats-jetstream\", \"stan\", \"tcp\", \"new-relic\", \"openstack-metric\", \"openstack-swift\", \"postgresql\", \"predictkube\", \"prometheus\", \"rabbitmq\", \"redis\", \"redis-cluster\", \"redis-sentinel\", \"redis-streams\", \"redis-cluster-streams\", \"redis-sentinel-streams\", \"selenium-grid\", \"solace-event-queue\", \"github-runner\""
   }
   validation {
     condition = alltrue([
@@ -811,6 +819,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_apps : (
+        v.template.custom_scale_rule == null || alltrue([for item in v.template.custom_scale_rule : (item.identity_id == null || ((can(regex("^(/[^/]+/[^/]+)+$", item.identity_id))) || (contains(["System"], item.identity_id))))])
+      )
+    ])
+    error_message = "any of: must be a valid Azure resource ID; must be one of: \"System\""
   }
   validation {
     condition = alltrue([
@@ -858,7 +874,7 @@ EOT
         v.template.volume == null || alltrue([for item in v.template.volume : (item.storage_type == null || (contains(["AzureFile", "EmptyDir", "NfsAzureFile", "Secret"], item.storage_type)))])
       )
     ])
-    error_message = "must be one of: AzureFile, EmptyDir, NfsAzureFile, Secret"
+    error_message = "must be one of: \"AzureFile\", \"EmptyDir\", \"NfsAzureFile\", \"Secret\""
   }
   validation {
     condition = alltrue([
@@ -882,7 +898,7 @@ EOT
         contains(["Multiple", "Single"], v.revision_mode)
       )
     ])
-    error_message = "must be one of: Multiple, Single"
+    error_message = "must be one of: \"Multiple\", \"Single\""
   }
   validation {
     condition = alltrue([
@@ -898,7 +914,7 @@ EOT
         v.ingress == null || (v.ingress.ip_security_restriction == null || alltrue([for item in v.ingress.ip_security_restriction : (contains(["Allow", "Deny"], item.action))]))
       )
     ])
-    error_message = "must be one of: Allow, Deny"
+    error_message = "must be one of: \"Allow\", \"Deny\""
   }
   validation {
     condition = alltrue([
@@ -954,7 +970,7 @@ EOT
         v.ingress == null || (v.ingress.transport == null || (contains(["auto", "http", "http2", "tcp"], v.ingress.transport)))
       )
     ])
-    error_message = "must be one of: auto, http, http2, tcp"
+    error_message = "must be one of: \"auto\", \"http\", \"http2\", \"tcp\""
   }
   validation {
     condition = alltrue([
@@ -962,7 +978,7 @@ EOT
         v.ingress == null || (v.ingress.client_certificate_mode == null || (contains(["accept", "ignore", "require"], v.ingress.client_certificate_mode)))
       )
     ])
-    error_message = "must be one of: accept, ignore, require"
+    error_message = "must be one of: \"accept\", \"ignore\", \"require\""
   }
   validation {
     condition = alltrue([
@@ -975,10 +991,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.container_apps : (
+        v.secret == null || alltrue([for item in v.secret : (item.identity == null || ((can(regex("^(/[^/]+/[^/]+)+$", item.identity))) || (contains(["System"], item.identity))))])
+      )
+    ])
+    error_message = "any of: must be a valid Azure resource ID; must be one of: \"System\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_apps : (
         v.dapr == null || (v.dapr.app_protocol == null || (contains(["grpc", "http"], v.dapr.app_protocol)))
       )
     ])
-    error_message = "must be one of: grpc, http"
+    error_message = "must be one of: \"grpc\", \"http\""
   }
   validation {
     condition = alltrue([
@@ -986,7 +1010,15 @@ EOT
         v.identity == null || (contains(["UserAssigned", "SystemAssigned", "SystemAssigned, UserAssigned"], v.identity.type))
       )
     ])
-    error_message = "must be one of: UserAssigned, SystemAssigned, SystemAssigned, UserAssigned"
+    error_message = "must be one of: \"UserAssigned\", \"SystemAssigned\", \"SystemAssigned, UserAssigned\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_apps : (
+        v.identity == null || (v.identity.identity_ids == null || (alltrue([for x in v.identity.identity_ids : can(regex("^(/[^/]+/[^/]+)+$", x))])))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -1012,6 +1044,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 36 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 30 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
