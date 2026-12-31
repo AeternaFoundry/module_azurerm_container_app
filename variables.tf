@@ -383,6 +383,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.container_apps : (
+        (can(regex("^([a-z]\\z)|(^([a-z0-9])([a-z0-9-.]{0,30})([^A-Z\\W]))$", v.name))) && (!can(regex("--", v.name)))
+      )
+    ])
+    error_message = "all of: must consist of lower case alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character. The length must not be more than 32 characters; must not contain '--'"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_apps : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -807,6 +815,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.container_apps : (
+        v.template.custom_scale_rule == null || alltrue([for item in v.template.custom_scale_rule : (can(regex("^[a-z0-9]$", item.name)))])
+      )
+    ])
+    error_message = "[from validate.LowerCaseAlphaNumericWithHyphensAndPeriods: must match ^[a-z0-9]$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_apps : (
         v.template.custom_scale_rule == null || alltrue([for item in v.template.custom_scale_rule : (contains(["activemq", "artemis-queue", "kafka", "pulsar", "aws-cloudwatch", "aws-dynamodb", "aws-dynamodb-streams", "aws-kinesis-stream", "aws-sqs-queue", "azure-app-insights", "azure-blob", "azure-data-explorer", "azure-eventhub", "azure-log-analytics", "azure-monitor", "azure-pipelines", "azure-servicebus", "azure-queue", "cassandra", "cpu", "cron", "datadog", "elasticsearch", "external", "external-push", "gcp-stackdriver", "gcp-storage", "gcp-pubsub", "graphite", "http", "huawei-cloudeye", "ibmmq", "influxdb", "kubernetes-workload", "liiklus", "memory", "metrics-api", "mongodb", "mssql", "mysql", "nats-jetstream", "stan", "tcp", "new-relic", "openstack-metric", "openstack-swift", "postgresql", "predictkube", "prometheus", "rabbitmq", "redis", "redis-cluster", "redis-sentinel", "redis-streams", "redis-cluster-streams", "redis-sentinel-streams", "selenium-grid", "solace-event-queue", "github-runner"], item.custom_rule_type))])
       )
     ])
@@ -875,6 +891,14 @@ EOT
       )
     ])
     error_message = "must be one of: \"AzureFile\", \"EmptyDir\", \"NfsAzureFile\", \"Secret\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_apps : (
+        v.template.volume == null || alltrue([for item in v.template.volume : (item.storage_name == null || ((can(regex("^([a-z])[a-z0-9-]{0,30}[a-z]?$", item.storage_name))) && (!can(regex("-$", item.storage_name))) && (!can(regex("--", item.storage_name)))))])
+      )
+    ])
+    error_message = "all of: must consist of lower case alphanumeric characters or '-', start with an alphabetic character, and end with an alphanumeric character. The length must not be more than 32 characters; must not end with '-'; must not contain '--'"
   }
   validation {
     condition = alltrue([
@@ -1044,6 +1068,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 30 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 25 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
